@@ -1,4 +1,4 @@
-# Motriz — landing page para publicação
+# Clientio — landing page para publicação
 
 Site estático: 4 arquivos, sem build, sem servidor.
 
@@ -13,9 +13,9 @@ Site estático: 4 arquivos, sem build, sem servidor.
 
 No `index.html`, procure e troque:
 
-- `SEUDOMINIO.com.br` → seu domínio real (aparece em canonical, Open Graph, sitemap, robots e schema).
-- `const ENDPOINT = ''` → a URL que recebe os leads. Vazio, o formulário só mostra a mensagem de obrigado e registra no console.
-- `Motriz` → o nome definitivo da marca (título, nav, rodapé, favicon).
+- ~~`SEUDOMINIO.com.br`~~ → já configurado como `clientio.com.br` (canonical, Open Graph, sitemap, robots e schema).
+- ~~`const ENDPOINT = ''`~~ → já configurado com a URL do Google Apps Script.
+- ~~`Motriz`~~ → já configurado como `Clientio` (título, nav, rodapé, schema).
 
 Opcional: gere uma imagem `og.png` (1200×630) e coloque em `site/` para o preview em WhatsApp/LinkedIn.
 

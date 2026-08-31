@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Motriz — estruturação de presença digital, automação e vendas</title>
+<title>Clientio — estruturação de presença digital, automação e vendas</title>
 <meta name="description" content="Marca, site, captação de leads, CRM e follow-up automático funcionando como um só sistema. Diagnóstico gratuito do seu cenário digital em até 1 dia útil.">
-<link rel="canonical" href="https://SEUDOMINIO.com.br/">
+<link rel="canonical" href="https://clientio.com.br/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Transforme seu negócio numa máquina de gerar clientes no digital">
 <meta property="og:description" content="Marca, site, captação, CRM e follow-up automático como um só sistema. Diagnóstico gratuito.">
-<meta property="og:url" content="https://SEUDOMINIO.com.br/">
-<meta property="og:image" content="https://SEUDOMINIO.com.br/og.png">
+<meta property="og:url" content="https://clientio.com.br/">
+<meta property="og:image" content="https://clientio.com.br/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#161826">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161826'/%3E%3Cpath d='M14 46V18l18 15 18-15v28' fill='none' stroke='%239184d9' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -36,7 +36,7 @@ a:hover{color:var(--color-accent-400)}
 <body>
 <div style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,72px)">
   <nav class="nav" style="padding-inline:0;padding-top:18px">
-    <span class="nav-brand">Motriz</span>
+    <span class="nav-brand">Clientio</span>
     <a href="#como" style="white-space:nowrap">Como funciona</a>
     <a href="#entrega" style="white-space:nowrap">O que entregamos</a>
     <a href="#faq">Dúvidas</a>
@@ -315,7 +315,7 @@ a:hover{color:var(--color-accent-400)}
   <footer style="padding:0 0 56px">
     <hr style="height:1px;border:0;margin:0 0 32px;background:linear-gradient(to right, transparent, var(--color-divider) 48px calc(100% - 48px), transparent)">
     <div style="display:flex;flex-wrap:wrap;gap:16px 32px;align-items:baseline;justify-content:space-between;font-size:13px;color:color-mix(in srgb, var(--color-text) 55%, transparent)">
-      <span style="font-family:var(--font-heading);font-weight:500;font-size:17px;color:var(--color-text)">Motriz</span>
+      <span style="font-family:var(--font-heading);font-weight:500;font-size:17px;color:var(--color-text)">Clientio</span>
       <span>Estruturação de presença digital, automação e integração de marketing.</span>
       <a href="#diagnostico">Começar pelo diagnóstico</a>
     </div>
@@ -327,16 +327,16 @@ a:hover{color:var(--color-accent-400)}
    Caminho recomendado: Google Apps Script + planilha — o código pronto
    está em backend-apps-script.gs, ao lado deste arquivo.
    Vazio = só mostra a mensagem de obrigado e registra no console.      */
-const ENDPOINT = '';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwU5wZcYjSGgDE7wtZ1GSSQXeRdBt7U2z9dx2biC4ioY4Fom3AonNFvaDB7QC1PyBLf/exec';
 /* ─────────────────────────────────────────────────────────────────────── */
 
 const raiz = document.documentElement;
-const temaSalvo = localStorage.getItem('motriz:tema');
+const temaSalvo = localStorage.getItem('clientio:tema');
 if (temaSalvo) raiz.setAttribute('data-t', temaSalvo);
 function alternarTema(){
   const novo = raiz.getAttribute('data-t') === 'light' ? 'dark' : 'light';
   raiz.setAttribute('data-t', novo);
-  localStorage.setItem('motriz:tema', novo);
+  localStorage.setItem('clientio:tema', novo);
   document.querySelector('meta[name="theme-color"]').content = novo === 'light' ? '#e4e7f5' : '#161826';
 }
 function reabrirForm(){
@@ -384,7 +384,7 @@ form.addEventListener('submit', async (e) => {
 });
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"ProfessionalService","name":"Motriz","description":"Estruturação de presença digital, automação e integração de marketing e vendas.","areaServed":"BR","url":"https://SEUDOMINIO.com.br/"}
+{"@context":"https://schema.org","@type":"ProfessionalService","name":"Clientio","description":"Estruturação de presença digital, automação e integração de marketing e vendas.","areaServed":"BR","url":"https://clientio.com.br/"}
 </script>
 </body>
 </html>
