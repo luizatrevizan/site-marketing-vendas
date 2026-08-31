@@ -7,6 +7,7 @@ Site estático: 4 arquivos, sem build, sem servidor.
       styles.css    tokens e componentes do design system
       robots.txt
       sitemap.xml
+      backend-apps-script.gs   backend dos leads (cola no Google Apps Script; não vai pro ar)
 
 ## 1. Antes de publicar
 
@@ -22,6 +23,9 @@ Opcional: gere uma imagem `og.png` (1200×630) e coloque em `site/` para o previ
 
 Qualquer serviço que aceite POST em JSON funciona. Exemplos:
 
+- **Google Apps Script + Planilha (recomendado, grátis, dados seus)** — o código pronto
+  está em `backend-apps-script.gs`: grava cada lead numa linha da planilha e te manda
+  e-mail na hora, marcando se ele passou no filtro de verba. Instruções no topo do arquivo.
 - **Formspree** — crie um form, use `https://formspree.io/f/SEU_ID`.
 - **Basin / Getform / Web3Forms** — mesma ideia, plano gratuito.
 - **n8n / Make / Zapier** — webhook que grava no CRM e dispara o e-mail de resposta.

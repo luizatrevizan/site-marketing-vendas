@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="pt-BR" data-t="dark">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Leads</title>
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Nocturne — design-system tokens and component classes. This file is the source of truth for the system's look; retune it here and see readme.md. */
+:root {
+  --color-bg: #161826;
+  --color-surface: #232532;
+  --color-text: #e9e9ed;
+  --color-accent: #9184d9; /* review round 7 (Barron): the accent moves to
+     the product's blurple — OKLCH hue 289.2, the hue of the app's own Pro
+     accent (#9a8fe0, --om-accent-pro) — at the same lightness the steel
+     accent held (L 0.660, so the documented ratios survive) and chroma
+     in the product blurple's own range (its token sits at C 0.118; the
+     accent takes 0.125, from the old steel's 0.030):
+     the accent now reads as an accent rather than another neutral. */
+  --color-accent-2: #a7a1db; /* the machine-derived stand-in follows: same
+     hue, same L 0.734, chroma at the same 2:3 proportion it held */
+  --color-divider: color-mix(in srgb, #e9e9ed 16%, transparent);
+
+  /* Tonal ramps — generated in OKLCH on one shared lightness scale, so the
+     same step of any role matches the others in visual value. */
+  --color-neutral-100: #f3f5fe;
+  --color-neutral-200: #e4e7f5;
+  --color-neutral-300: #cfd3e5;
+  --color-neutral-400: #b2b6ca;
+  --color-neutral-500: #9397ab;
+  --color-neutral-600: #75798c;
+  --color-neutral-700: #595d6c;
+  --color-neutral-800: #3f424d;
+  --color-neutral-900: #292b31;
+
+  --color-accent-100: #f5f4ff;
+  --color-accent-200: #e7e5fe;
+  --color-accent-300: #d2cefd;
+  --color-accent-400: #b5abfc;
+  --color-accent-500: #968ae0;
+  --color-accent-600: #796cbf;
+  --color-accent-700: #5d5294;
+  --color-accent-800: #423a6a;
+  --color-accent-900: #2b2741;
+
+  --color-accent-2-100: #f5f4ff;
+  --color-accent-2-200: #e7e5fe;
+  --color-accent-2-300: #d2cefd;
+  --color-accent-2-400: #b5afe8;
+  --color-accent-2-500: #9690c9;
+  --color-accent-2-600: #7972a9;
+  --color-accent-2-700: #5c5783;
+  --color-accent-2-800: #423e5d;
+  --color-accent-2-900: #2b293a;
+
+  /* Deck section-divider ground — review round 3: saturation as presence.
+     Dividers take a saturated deep indigo (hue 277, the neutral ramp's own
+     family; C 0.094 — written when the accent held C 0.030, before the
+     round-7 blurple raised it past the ground's) with a lighter bloom and
+     a ghost tint of the same hue, while the slide grounds stay
+     desaturated. Deck-scale fills only — not interface colors. */
+  --color-section: #262a60;
+  --color-section-glow: #353b80;
+  --color-section-ghost: #4c5397;
+
+  --font-heading: "Inter", system-ui, sans-serif;
+  --font-heading-weight: 500;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  --space-1: 2.8px;
+  --space-2: 5.6px;
+  --space-3: 8.4px;
+  --space-4: 11.2px;
+  --space-6: 16.8px;
+  --space-8: 22.4px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+
+  /* Elevation — derived from the ground: soft ink-tinted shadows on a
+     light theme, a hairline edge + ambient darkness on a dark one. */
+  --shadow-sm: 0 0 0 1px #3f424d;
+  --shadow-md: 0 0 0 1px #595d6c, 0 6px 18px rgba(0,0,0,0.55);
+  --shadow-lg: 0 0 0 1px #9397ab, 0 16px 40px rgba(0,0,0,0.65);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: var(--font-heading-weight); }
+
+.lighten{mix-blend-mode:lighten;background-color:transparent}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Components — built with the tokens above. Plain CSS
+   on plain HTML: no JavaScript, no build step. Each class is documented in
+   readme.md and demonstrated in foundations/ and components/.
+   ══════════════════════════════════════════════════════════════════════ */
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-size: 15px; line-height: 1.55; font-weight: 400; }
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  line-height: 1.12; letter-spacing: -0.015em; margin: 0 0 var(--space-2);
+}
+h1 { font-size: 42px; }
+h2 { font-size: 32px; }
+h3 { font-size: 25px; }
+h4 { font-size: 20px; }
+h5 { font-size: 16px; }
+h6 { font-size: 13px; }
+h6 { letter-spacing: 0.08em; text-transform: uppercase; }
+p { margin: 0 0 var(--space-3); }
+a { color: var(--color-accent); text-underline-offset: 3px; }
+img { display: block; max-width: 100%; }
+figure { margin: 0; }
+figcaption {
+  font-size: 11px; margin-top: var(--space-1);
+  color: color-mix(in srgb, var(--color-text) 55%, transparent);
+}
+.text-muted { color: color-mix(in srgb, var(--color-text) 55%, transparent); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+::selection { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
+
+/* — rules — */
+/* Rules fade to transparent at both ends instead of stopping cleanly — a
+   Nocturne signature. The ramp is 48px an end (one deck baseline unit),
+   painted from the same divider token. Freestanding rules fade; box
+   outlines, in-control separators, and short accent marks stay solid. */
+.hr {
+  height: 1px; border: 0; margin: var(--space-4) 0;
+  background: linear-gradient(to right,
+    transparent, var(--color-divider) 48px,
+    var(--color-divider) calc(100% - 48px), transparent);
+}
+
+/* — buttons — */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  cursor: pointer; text-decoration: none;
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: 14px; line-height: 1.2; color: var(--color-text); /* matches the .input's 14px —
+     the pair sits side by side in sign-up rows */
+  background: transparent; border: 1px solid transparent;
+  padding: var(--space-2) calc(var(--space-3) * 1.2);
+  border-radius: var(--radius-md);
+}
+.btn svg { display: block; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { color: var(--color-accent); border-color: var(--color-accent); }
+.btn-primary:hover { background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
+.btn-primary:active { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
+.btn-secondary { border-color: var(--color-divider); }
+.btn-secondary:hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
+.btn-secondary:active { background: color-mix(in srgb, var(--color-text) 14%, transparent); }
+.btn-ghost { color: var(--color-accent); padding-inline: var(--space-1); }
+.btn-ghost:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+.btn-ghost:active { background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
+.btn-icon { width: 36px; height: 36px; padding: 0; }
+.btn-block { width: 100%; margin-top: var(--space-2); }
+
+/* — forms — */
+.field > label {
+  display: block; font-size: 12px; margin-bottom: 5px;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+}
+.input {
+  width: 100%; min-height: 36px; padding: 6px 10px; font: inherit;
+  font-size: 14px; color: var(--color-text); caret-color: var(--color-accent);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider); border-radius: var(--radius-md);
+}
+.input:hover { border-color: color-mix(in srgb, var(--color-text) 45%, transparent); }
+.input:focus-visible { border-color: var(--color-accent); outline-offset: 0; }
+textarea.input { min-height: 90px; resize: vertical; }
+.radio { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
+.radio input, .seg-opt input {
+  position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none;
+}
+.radio .dot {
+  width: 16px; height: 16px; flex: none; border-radius: 50%;
+  border: 1.5px solid var(--color-divider);
+}
+.radio:hover .dot { border-color: var(--color-accent); }
+.radio input:checked + .dot {
+  border-color: var(--color-accent); background: var(--color-accent);
+  box-shadow: inset 0 0 0 4px var(--color-bg);
+}
+.radio input:focus-visible + .dot { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.seg {
+  display: inline-flex; overflow: hidden;
+  border: 1px solid var(--color-divider); border-radius: var(--radius-md);
+}
+.seg-opt {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; font-size: 13px; cursor: pointer;
+}
+.seg-opt + .seg-opt { border-left: 1px solid var(--color-divider); }
+.seg-opt:has(input:checked) { color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.seg-opt:not(:has(input:checked)):hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
+.seg-opt:has(input:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+
+/* — cards — */
+.card {
+  display: flex; flex-direction: column; gap: var(--space-2);
+  padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface);
+}
+.card-kicker { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent); }
+.card-title {
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: 17px; line-height: 1.2;
+}
+.card-body { margin: 0; font-size: 13px; opacity: 0.8; flex: 1; }
+.card-meta {
+  display: flex; align-items: center; gap: 6px; font-size: 11px;
+  color: color-mix(in srgb, var(--color-text) 50%, transparent);
+}
+.elev-sm { box-shadow: var(--shadow-sm); }
+.elev-md { box-shadow: var(--shadow-md); }
+.elev-lg { box-shadow: var(--shadow-lg); }
+
+/* — tags — */
+.tag {
+  display: inline-flex; align-items: center; font-size: 11px;
+  letter-spacing: 0.02em; padding: 3px 10px;
+  border-radius: calc(var(--radius-md) * 0.75);
+}
+.tag-accent { background: var(--color-accent-800); color: var(--color-accent-100); }
+.tag-accent-2 { background: var(--color-accent-2-800); color: var(--color-accent-2-100); }
+.tag-neutral { background: var(--color-neutral-800); color: var(--color-neutral-100); }
+.tag-outline { border: 1px solid var(--color-accent); color: var(--color-accent); }
+
+/* — navigation — */
+.nav {
+  display: flex; align-items: center; gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: none;
+}
+.nav-brand {
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: 18px; margin-right: auto;
+}
+.nav a { color: inherit; text-decoration: none; font-size: 14px; }
+.nav a:hover, .nav a[aria-current='page'] { color: var(--color-accent); }
+
+/* — tables — */
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th {
+  text-align: left; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text) 60%, transparent);
+  padding: var(--space-2); border-bottom: 1px solid transparent; /* keeps layout; the row paints the fading rule */
+}
+.table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid transparent;
+}
+/* Row rules as row-level strips so the end-fade spans the row, not each cell. */
+.table thead tr {
+  background: linear-gradient(to right,
+    transparent, var(--color-divider) 48px,
+    var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px;
+}
+.table tbody tr {
+  background: linear-gradient(to right,
+    transparent, color-mix(in srgb, var(--color-text) 8%, transparent) 48px,
+    color-mix(in srgb, var(--color-text) 8%, transparent) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px;
+}
+.table tbody tr:hover {
+  /* the hover tint layers over the row rule, which keeps painting */
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-text) 4%, transparent),
+                    color-mix(in srgb, var(--color-text) 4%, transparent)) no-repeat 0 0 / 100% 100%,
+    linear-gradient(to right,
+      transparent, color-mix(in srgb, var(--color-text) 8%, transparent) 48px,
+      color-mix(in srgb, var(--color-text) 8%, transparent) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px;
+}
+
+/* — dialog — */
+.dialog-backdrop {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  padding: var(--space-4);
+  background: color-mix(in srgb, var(--color-neutral-900) 50%, transparent);
+}
+.dialog {
+  width: min(440px, 100%); display: flex; flex-direction: column; gap: var(--space-3);
+  padding: var(--space-4); border-radius: var(--radius-lg);
+  background: var(--color-surface); box-shadow: var(--shadow-lg);
+}
+.dialog-title {
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: 20px;
+}
+.dialog-body { font-size: 14px; opacity: 0.85; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2); }
+
+
+</style>
+<style>
+:root{--font-heading:"Funnel Display","Inter",system-ui,sans-serif;--g1:color-mix(in srgb, var(--color-accent-900) 60%, transparent)}
+:root[data-t="light"]{--color-bg:#e4e7f5;--color-surface:#f3f5fe;--color-text:#292b31;--color-accent:#5d5294;--color-divider:color-mix(in srgb,#292b31 16%, transparent);--g1:color-mix(in srgb,#e7e5fe 85%, transparent);--shadow-sm:0 0 0 1px #cfd3e5;--shadow-md:0 0 0 1px #cfd3e5, 0 6px 18px rgba(41,43,49,.10)}
+body{margin:0;text-wrap:pretty;background:radial-gradient(1200px 640px at 88% -200px, var(--g1), transparent 60%),var(--color-bg);color:var(--color-text);font-family:var(--font-body)}
+a{color:var(--color-accent)}
+a:hover{color:var(--color-accent-400)}
+:root[data-t="light"] a:hover{color:var(--color-accent-700)}
+.wrap{max-width:1320px;margin:0 auto;padding:34px clamp(18px,3.5vw,44px) 72px}
+.kpi{gap:6px;padding:18px}
+.kpi b{font-family:var(--font-heading);font-weight:500;font-size:38px;line-height:1;font-feature-settings:'tnum' 1}
+.kpi span{font-size:12.5px;color:color-mix(in srgb, var(--color-text) 60%, transparent)}
+.mini{margin:0 0 5px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent)}
+.box{padding:12px 14px;border-radius:var(--radius-md);background:color-mix(in srgb, var(--color-text) 5%, transparent)}
+.table tbody tr{cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-wrap:wrap;gap:18px 24px;align-items:flex-start;justify-content:space-between;margin-bottom:30px">
+    <div>
+      <h1 style="font-family:var(--font-heading);font-weight:500;font-size:30px;line-height:1.15;letter-spacing:-0.015em;margin:0 0 6px">Painel de Leads</h1>
+      <p style="margin:0;font-size:13.5px;color:color-mix(in srgb, var(--color-text) 55%, transparent)">Visível apenas para administradores autorizados</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span id="usuario" style="font-size:13px;color:color-mix(in srgb, var(--color-text) 55%, transparent)"></span>
+      <button type="button" class="btn btn-secondary btn-icon" aria-label="Alternar tema" onclick="alternarTema()"><i class="ph ph-circle-half-tilt" style="font-size:16px"></i></button>
+      <button type="button" class="btn btn-secondary" style="white-space:nowrap" onclick="carregar()"><i class="ph ph-arrows-clockwise"></i>Atualizar</button>
+      <button type="button" class="btn btn-primary" style="white-space:nowrap" onclick="baixarCsv()"><i class="ph ph-download-simple"></i>Baixar CSV</button>
+    </div>
+  </header>
+
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:26px">
+    <div class="field" style="min-width:220px;flex:1 1 240px"><label for="f-busca">Buscar</label><input class="input" id="f-busca" type="search" placeholder="Nome, empresa ou e-mail" oninput="pintar()"></div>
+    <div class="field" style="min-width:150px"><label for="f-perfil">Perfil</label><select class="input" id="f-perfil" onchange="pintar()"><option value="">Todos os perfis</option><option value="A">A — já tem base</option><option value="B">B — do zero</option></select></div>
+    <div class="field" style="min-width:170px"><label for="f-segmento">Segmento</label><select class="input" id="f-segmento" onchange="pintar()"><option value="">Todos os segmentos</option></select></div>
+    <div class="field" style="min-width:150px"><label for="f-status">Status</label><select class="input" id="f-status" onchange="pintar()"><option value="">Todos os status</option><option>Novo</option><option>Contatado</option><option>Proposta</option><option>Fechado</option><option>Descartado</option></select></div>
+    <div class="field" style="min-width:150px"><label for="f-qual">Qualificação</label><select class="input" id="f-qual" onchange="pintar()"><option value="">Todos</option><option value="sim">Qualificados</option><option value="revisar">A revisar</option></select></div>
+    <button type="button" class="btn btn-ghost" style="white-space:nowrap;min-height:36px" onclick="limpar()">Limpar</button>
+  </div>
+
+  <div id="kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:14px;margin-bottom:16px"></div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:16px">
+    <div class="card elev-sm" style="padding:18px 20px;gap:14px">
+      <p class="mini" style="margin:0">Leads por dia — últimos 14 dias</p>
+      <div id="serie" style="display:flex;align-items:flex-end;gap:5px;height:88px"></div>
+      <p style="margin:0;font-size:11px;color:color-mix(in srgb, var(--color-text) 45%, transparent)">Barras destacadas: dias com lead qualificado</p>
+    </div>
+    <div class="card elev-sm" style="padding:18px 20px;gap:12px">
+      <p class="mini" style="margin:0">Por segmento</p>
+      <div id="segmentos" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+  </div>
+
+  <div class="card elev-sm" style="padding:20px 20px 12px;gap:14px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <h2 style="font-family:var(--font-heading);font-weight:500;font-size:19px;margin:0">Leads recebidos</h2>
+      <p style="margin:0;font-size:12px;color:color-mix(in srgb, var(--color-text) 50%, transparent)">Clique em uma linha para ver o diagnóstico completo</p>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="table" style="min-width:820px">
+        <thead><tr><th>Recebido</th><th>Nome</th><th>Empresa</th><th>Segmento</th><th>Perfil</th><th>Verba</th><th>Status</th><th></th></tr></thead>
+        <tbody id="linhas"></tbody>
+      </table>
+    </div>
+    <p id="vazio" hidden style="margin:0;padding:28px 0 34px;text-align:center;font-size:14px;color:color-mix(in srgb, var(--color-text) 50%, transparent)">Nenhum lead com esses filtros.</p>
+  </div>
+
+  <div id="detalhe"></div>
+  <p id="fonte" style="margin:22px 0 0;font-size:12px;color:color-mix(in srgb, var(--color-text) 45%, transparent)"></p>
+</div>
+
+<script>
+const VERBAS={lt1k:'Até R$ 1.000','1k3k':'R$ 1.000–3.000','3k10k':'R$ 3.000–10.000',gt10k:'Acima de R$ 10.000',ns:'Não sabe'};
+const SITES={'sim-converte':'Tem e gera contatos','sim-nao-converte':'Tem, não gera',nao:'Não tem'};
+const CRMS={sim:'Usa CRM',planilha:'Planilha',nao:'Nada'};
+const ADS={'sim-resultado':'Já rodou, com resultado','sim-sem-resultado':'Já rodou, sem resultado',nunca:'Nunca rodou'};
+const SOCIAL={ativas:'Ativas',paradas:'Paradas',nao:'Não tem'};
+const SEGMENTOS=['Serviços','Comércio / loja física','E-commerce','Saúde e estética','Educação','Construção e reformas','Indústria','B2B / Serviços corporativos','Software / SaaS','Outro'];
+
+const EXEMPLO=[
+['Ana Beatriz Rocha','Clínica Vitalis','ana@vitalis.com.br','Saúde e estética','sim-nao-converte','planilha','sim-sem-resultado','ativas','3k10k','R$ 50 mil a R$ 200 mil','Quero previsibilidade: hoje dependo de indicação e das redes.',1,'Novo'],
+['Marcelo Tavares','Tavares Engenharia','marcelo@tavaresen.com.br','Construção e reformas','nao','nao','nunca','paradas','1k3k','R$ 20 mil a R$ 50 mil','Não temos nada online. Queremos aparecer para quem busca reforma na região.',2,'Novo'],
+['Juliana Prado','Prado Contabilidade','ju@pradocont.com.br','B2B / Serviços corporativos','sim-converte','sim','sim-resultado','ativas','gt10k','Acima de R$ 200 mil','Escalar captação B2B e reduzir o custo por cliente adquirido.',3,'Contatado'],
+['Rafael Nunes','Ateliê Nunes','rafael.nunes@gmail.com','Comércio / loja física','nao','nao','nunca','ativas','lt1k','Até R$ 20 mil','Vender pelo Instagram sem depender de responder tudo no celular.',4,'Descartado'],
+['Camila Ferreira','Softlink','camila@softlink.io','Software / SaaS','sim-converte','sim','sim-sem-resultado','ativas','3k10k','R$ 50 mil a R$ 200 mil','Os leads chegam mas o time comercial perde o timing do follow-up.',6,'Proposta'],
+['Eduardo Lima','Lima Distribuidora','eduardo@limadist.com.br','Indústria','sim-nao-converte','planilha','nunca','paradas','1k3k','R$ 50 mil a R$ 200 mil','Queremos vender direto para lojistas sem depender só de representante.',8,'Contatado'],
+['Patrícia Souza','Escola Semear','patricia@semear.edu.br','Educação','sim-nao-converte','nao','sim-sem-resultado','ativas','1k3k','R$ 20 mil a R$ 50 mil','Encher as turmas do próximo semestre.',11,'Novo'],
+['Renata Dias','Dias & Co Advogados','renata@diasco.adv.br','B2B / Serviços corporativos','sim-converte','planilha','sim-resultado','paradas','3k10k','Acima de R$ 200 mil','Gerar reuniões qualificadas sem parecer propaganda agressiva.',16,'Fechado'],
+['Fernanda Melo','Melo Decor','fernanda@melodecor.com.br','E-commerce','sim-converte','sim','sim-resultado','ativas','gt10k','R$ 50 mil a R$ 200 mil','Baixar o CAC e organizar o pós-venda.',22,'Proposta'],
+['Paulo Ribeiro','Ribeiro Consultoria','paulo@ribeiroconsult.com.br','Serviços','nao','planilha','nunca','paradas','1k3k','R$ 20 mil a R$ 50 mil','Sair do boca a boca e ter um canal de entrada constante.',26,'Novo']
+];
+
+let LEADS=[], SEL=null, MODO='exemplo';
+const noApps = typeof google!=='undefined' && google.script && google.script.run;
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+
+function perfilDe(l){return ['site','crm','ads','social'].reduce((n,k)=>n+(/^(sim|ativas|planilha)/.test(l[k]||'')?1:0),0)>=2?'A':'B';}
+function qualDe(l){return (l.verba && l.verba!=='lt1k' && l.verba!=='ns')?'sim':'revisar';}
+
+function alternarTema(){
+  const n=document.documentElement.getAttribute('data-t')==='light'?'dark':'light';
+  document.documentElement.setAttribute('data-t',n);
+  try{localStorage.setItem('motriz:tema',n);}catch(e){}
+}
+try{const t=localStorage.getItem('motriz:tema'); if(t) document.documentElement.setAttribute('data-t',t);}catch(e){}
+
+SEGMENTOS.forEach(s=>{const o=document.createElement('option');o.textContent=s;$('f-segmento').appendChild(o);});
+
+function carregar(){
+  if(noApps){
+    MODO='planilha';
+    google.script.run
+      .withSuccessHandler(r=>{
+        LEADS=(r.leads||[]).map((o,i)=>({
+          _linha:o._linha, id:i, nome:o.nome, empresa:o.empresa, email:o.email, segmento:o.segmento,
+          site:o.site, crm:o.crm, ads:o.ads, social:o.social, verba:o.verba, faturamento:o.faturamento,
+          objetivo:o.objetivo, status:o.status||'Novo', data:new Date(o.data)
+        })).map(l=>({...l,perfil:perfilDe(l),qualificado:qualDe(l)}));
+        if(r.usuario) $('usuario').textContent=r.usuario;
+        pintar();
+      })
+      .withFailureHandler(e=>{$('fonte').textContent='Erro ao ler a planilha: '+e.message;})
+      .listarLeads();
+  } else {
+    MODO='exemplo';
+    const hoje=Date.now();
+    LEADS=EXEMPLO.map((r,i)=>{
+      const l={id:i,nome:r[0],empresa:r[1],email:r[2],segmento:r[3],site:r[4],crm:r[5],ads:r[6],social:r[7],verba:r[8],faturamento:r[9],objetivo:r[10],status:r[12],data:new Date(hoje-r[11]*864e5)};
+      return {...l,perfil:perfilDe(l),qualificado:qualDe(l)};
+    });
+    pintar();
+  }
+}
+
+function filtrar(){
+  const b=$('f-busca').value.trim().toLowerCase(), p=$('f-perfil').value, s=$('f-segmento').value, st=$('f-status').value, q=$('f-qual').value;
+  return LEADS.filter(l=>
+    (!b||(l.nome+' '+l.empresa+' '+l.email).toLowerCase().includes(b))&&
+    (!p||l.perfil===p)&&(!s||l.segmento===s)&&(!st||l.status===st)&&(!q||l.qualificado===q)
+  ).sort((x,y)=>y.data-x.data);
+}
+function limpar(){['f-busca','f-perfil','f-segmento','f-status','f-qual'].forEach(i=>$(i).value='');pintar();}
+const fmt=(d,longo)=>longo
+  ? d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
+  : d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+
+function leitura(l){
+  if(l.qualificado!=='sim') return 'Verba declarada abaixo do mínimo operacional ou indefinida — vale uma conversa de educação antes de propor campanha paga.';
+  if(l.perfil==='A') return 'Já tem base montada: o ganho rápido está em integrar as ferramentas, automatizar o follow-up e cortar desperdício de mídia — proposta de otimização.';
+  return 'Está começando do zero com verba disponível: proposta de estruturação completa (posicionamento, página de conversão, CRM e primeira campanha).';
+}
+
+function pintar(){
+  const lista=filtrar();
+  const q=lista.filter(l=>l.qualificado==='sim').length;
+  const a=lista.filter(l=>l.perfil==='A').length;
+  const sete=Date.now()-7*864e5;
+  const pct=lista.length?Math.round(q/lista.length*100):0;
+  const pctA=lista.length?Math.round(a/lista.length*100):0;
+
+  $('kpis').innerHTML=[
+    ['<b>'+lista.length+'</b>','Leads no filtro',''],
+    ['<b style="color:var(--color-accent)">'+q+'</b>','Qualificados ('+pct+'%)',''],
+    ['<b>'+lista.filter(l=>l.data.getTime()>=sete).length+'</b>','Últimos 7 dias',''],
+    ['<b>'+a+' · '+(lista.length-a)+'</b>','Perfil A · B','<div style="height:6px;border-radius:3px;overflow:hidden;background:color-mix(in srgb, var(--color-text) 12%, transparent)"><div style="background:var(--color-accent);height:100%;width:'+pctA+'%"></div></div>'],
+    ['<b>'+lista.filter(l=>l.status==='Novo').length+'</b>','Aguardando contato','']
+  ].map(k=>'<div class="card elev-sm kpi">'+k[0]+k[2]+'<span>'+k[1]+'</span></div>').join('');
+
+  const dias=[];
+  for(let i=13;i>=0;i--){
+    const d=new Date(Date.now()-i*864e5);
+    const doDia=lista.filter(l=>l.data.toDateString()===d.toDateString());
+    dias.push({n:doDia.length,qual:doDia.some(l=>l.qualificado==='sim'),rot:fmt(d)+': '+doDia.length+' lead(s)'});
+  }
+  const max=Math.max(1,...dias.map(d=>d.n));
+  $('serie').innerHTML=dias.map(d=>{
+    const cor=d.n===0?'color-mix(in srgb, var(--color-text) 10%, transparent)':(d.qual?'var(--color-accent)':'color-mix(in srgb, var(--color-accent) 45%, transparent)');
+    return '<div title="'+esc(d.rot)+'" style="flex:1;border-radius:3px 3px 0 0;background:'+cor+';height:'+Math.round(6+d.n/max*78)+'px"></div>';
+  }).join('');
+
+  const cont={};lista.forEach(l=>{cont[l.segmento]=(cont[l.segmento]||0)+1;});
+  const maxS=Math.max(1,...Object.values(cont));
+  $('segmentos').innerHTML=Object.entries(cont).sort((x,y)=>y[1]-x[1]).slice(0,6).map(([n,v])=>
+    '<div style="display:flex;align-items:center;gap:10px"><span style="flex:0 0 150px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(n)+'</span><span style="flex:1;height:6px;border-radius:3px;background:color-mix(in srgb, var(--color-text) 10%, transparent);overflow:hidden"><span style="display:block;height:100%;border-radius:3px;background:var(--color-accent);width:'+Math.round(v/maxS*100)+'%"></span></span><span style="font-size:12px;font-feature-settings:\'tnum\' 1;color:color-mix(in srgb, var(--color-text) 60%, transparent);min-width:20px;text-align:right">'+v+'</span></div>'
+  ).join('');
+
+  const tagSt=s=>s==='Fechado'?'tag-accent':(s==='Descartado'?'tag-outline':'tag-neutral');
+  $('linhas').innerHTML=lista.map(l=>
+    '<tr onclick="abrir('+l.id+')">'+
+    '<td style="white-space:nowrap;font-feature-settings:\'tnum\' 1;color:color-mix(in srgb, var(--color-text) 65%, transparent)">'+fmt(l.data)+'</td>'+
+    '<td>'+esc(l.nome)+'</td><td>'+esc(l.empresa)+'</td>'+
+    '<td style="color:color-mix(in srgb, var(--color-text) 70%, transparent)">'+esc(l.segmento)+'</td>'+
+    '<td><span class="tag '+(l.perfil==='A'?'tag-accent':'tag-neutral')+'">Perfil '+l.perfil+'</span></td>'+
+    '<td style="white-space:nowrap;color:'+(l.qualificado==='sim'?'var(--color-accent)':'color-mix(in srgb, var(--color-text) 45%, transparent)')+'">'+esc(VERBAS[l.verba]||l.verba)+'</td>'+
+    '<td><span class="tag '+tagSt(l.status)+'">'+esc(l.status)+'</span></td>'+
+    '<td style="text-align:right"><i class="ph ph-caret-right" style="color:var(--color-accent)"></i></td></tr>'
+  ).join('');
+  $('vazio').hidden=lista.length>0;
+
+  $('fonte').textContent = MODO==='exemplo'
+    ? 'Exibindo dados de exemplo — abra este painel pela URL do Apps Script para ver os leads reais.'
+    : 'Dados lidos da planilha em tempo real.';
+
+  if(SEL!=null && !LEADS.some(l=>l.id===SEL)) SEL=null;
+  detalhe();
+}
+
+function abrir(id){SEL=id;detalhe();$('detalhe').scrollIntoView({behavior:'smooth',block:'start'});}
+function fechar(){SEL=null;detalhe();}
+
+function detalhe(){
+  const l=LEADS.find(x=>x.id===SEL);
+  if(!l){$('detalhe').innerHTML='';return;}
+  const opts=['Novo','Contatado','Proposta','Fechado','Descartado']
+    .map(s=>'<option'+(s===l.status?' selected':'')+'>'+s+'</option>').join('');
+  const campo=(rot,val)=>'<div class="box"><p class="mini">'+rot+'</p><p style="margin:0;font-size:14px">'+esc(val)+'</p></div>';
+  $('detalhe').innerHTML=
+  '<div class="card elev-md" style="margin-top:16px;padding:24px;gap:18px">'+
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">'+
+      '<div><p style="margin:0 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)">Diagnóstico enviado</p>'+
+      '<h3 style="font-family:var(--font-heading);font-weight:500;font-size:23px;margin:0 0 4px">'+esc(l.nome)+' · '+esc(l.empresa)+'</h3>'+
+      '<p style="margin:0;font-size:13px;color:color-mix(in srgb, var(--color-text) 55%, transparent)">'+esc(l.email)+' · '+fmt(l.data,true)+'</p></div>'+
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
+        '<select class="input" style="width:auto;min-width:140px" onchange="mudarStatus(this.value)">'+opts+'</select>'+
+        '<button type="button" class="btn btn-secondary btn-icon" aria-label="Fechar" onclick="fechar()"><i class="ph ph-x"></i></button>'+
+      '</div>'+
+    '</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">'+
+      campo('Site',SITES[l.site]||l.site)+campo('CRM',CRMS[l.crm]||l.crm)+campo('Anúncios',ADS[l.ads]||l.ads)+
+      campo('Redes sociais',SOCIAL[l.social]||l.social)+campo('Verba mensal',VERBAS[l.verba]||l.verba)+campo('Faturamento',l.faturamento)+
+    '</div>'+
+    '<div><p class="mini">Principal objetivo em 3 meses</p><p style="margin:0;font-size:15px;line-height:1.6;max-width:76ch">'+esc(l.objetivo||'—')+'</p></div>'+
+    '<div style="display:flex;gap:10px;padding:14px;border-radius:var(--radius-md);border:1px solid color-mix(in srgb, var(--color-accent) 40%, transparent)">'+
+      '<i class="ph ph-sparkle" style="font-size:17px;color:var(--color-accent);flex:none;margin-top:1px"></i>'+
+      '<div><p style="margin:0 0 4px;font-family:var(--font-heading);font-weight:500;font-size:12.5px">Leitura sugerida do caso</p>'+
+      '<p style="margin:0;font-size:13px;line-height:1.55;color:color-mix(in srgb, var(--color-text) 78%, transparent)">'+esc(leitura(l))+'</p></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
+      '<a class="btn btn-primary" style="white-space:nowrap" href="mailto:'+encodeURIComponent(l.email)+'?subject='+encodeURIComponent('Seu diagnóstico digital — '+l.empresa)+'"><i class="ph ph-paper-plane-tilt"></i>Responder por e-mail</a>'+
+      '<button type="button" class="btn btn-secondary" style="white-space:nowrap" onclick="copiarResumo()"><i class="ph ph-copy"></i>Copiar resumo</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function mudarStatus(v){
+  const l=LEADS.find(x=>x.id===SEL); if(!l) return;
+  l.status=v;
+  if(noApps && l._linha) google.script.run.atualizarStatus(l._linha,v);
+  pintar();
+}
+
+function copiarResumo(){
+  const l=LEADS.find(x=>x.id===SEL); if(!l) return;
+  navigator.clipboard.writeText([
+    l.nome+' — '+l.empresa+' ('+l.segmento+')', l.email,
+    'Perfil '+l.perfil+' · verba '+(VERBAS[l.verba]||l.verba)+' · faturamento '+l.faturamento,
+    'Site: '+(SITES[l.site]||'')+' | CRM: '+(CRMS[l.crm]||'')+' | Anúncios: '+(ADS[l.ads]||'')+' | Redes: '+(SOCIAL[l.social]||''),
+    'Objetivo: '+l.objetivo, 'Leitura: '+leitura(l)
+  ].join('\n'));
+}
+
+function baixarCsv(){
+  const cab=['Recebido','Nome','Empresa','E-mail','Segmento','Perfil','Qualificado','Site','CRM','Anúncios','Redes','Verba','Faturamento','Objetivo','Status'];
+  const linhas=filtrar().map(l=>[l.data.toISOString().slice(0,10),l.nome,l.empresa,l.email,l.segmento,l.perfil,l.qualificado,SITES[l.site]||'',CRMS[l.crm]||'',ADS[l.ads]||'',SOCIAL[l.social]||'',VERBAS[l.verba]||'',l.faturamento,l.objetivo,l.status]);
+  const e=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const blob=new Blob(['\ufeff'+[cab,...linhas].map(r=>r.map(e).join(';')).join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='leads-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(a.href);
+}
+
+carregar();
+</script>
+</body>
+</html>

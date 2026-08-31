@@ -323,9 +323,10 @@ a:hover{color:var(--color-accent-400)}
 </div>
 <script>
 /* ── Onde os leads chegam ───────────────────────────────────────────────
-   Cole abaixo a URL do seu endpoint de formulário (Formspree, Basin,
-   Google Apps Script, n8n, webhook do seu CRM...). Vazio = apenas mostra
-   a mensagem de obrigado e registra no console (bom para testar).      */
+   Cole abaixo a URL do endpoint que recebe os leads.
+   Caminho recomendado: Google Apps Script + planilha — o código pronto
+   está em backend-apps-script.gs, ao lado deste arquivo.
+   Vazio = só mostra a mensagem de obrigado e registra no console.      */
 const ENDPOINT = '';
 /* ─────────────────────────────────────────────────────────────────────── */
 
@@ -357,7 +358,15 @@ form.addEventListener('submit', async (e) => {
   btn.disabled = true; btn.textContent = 'Enviando...';
   try {
     if (ENDPOINT) {
-      const r = await fetch(ENDPOINT, { method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify(d) });
+      // Google Apps Script não responde a preflight CORS: enviamos como
+      // text/plain (requisição simples) — o e.postData.contents chega igual.
+      const appsScript = /script\.google\.com/.test(ENDPOINT);
+      const r = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: appsScript ? { 'Content-Type': 'text/plain;charset=utf-8' }
+                            : { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(d)
+      });
       if (!r.ok) throw new Error(r.status);
     } else {
       console.log('[lead]', d);
